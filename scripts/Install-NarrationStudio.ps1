@@ -98,7 +98,7 @@ if (-not $NoShortcut) {
     $shell = New-Object -ComObject WScript.Shell
     $shortcut = $shell.CreateShortcut((Join-Path $desktop 'Narration Studio.lnk'))
     $shortcut.TargetPath = 'powershell.exe'
-    $shortcut.Arguments = '-NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $root 'runtime\Start-NarrationStudio.ps1') + '"'
+    $shortcut.Arguments = '-NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $root 'runtime\Start-NarrationStudio.ps1') + '" -OpenBrowser'
     $shortcut.WorkingDirectory = $root; $shortcut.Save()
 }
 
@@ -106,4 +106,4 @@ if ($EnableWatchdog) {
     $action = 'powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + (Join-Path $root 'runtime\Watchdog-NarrationStudio.ps1') + '"'
     schtasks.exe /Create /TN 'Narration Studio Watchdog' /SC ONLOGON /TR $action /F | Out-Null
 }
-if (-not $NoLaunch) { & (Join-Path $root 'runtime\Start-NarrationStudio.ps1') }
+if (-not $NoLaunch) { & (Join-Path $root 'runtime\Start-NarrationStudio.ps1') -OpenBrowser }

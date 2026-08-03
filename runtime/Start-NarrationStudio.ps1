@@ -1,4 +1,4 @@
-param([switch]$NoBrowser)
+param([switch]$OpenBrowser, [switch]$NoBrowser)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $appDir = Join-Path $root 'studio'
@@ -44,4 +44,4 @@ catch {
         try { Invoke-RestMethod -Uri ($url + 'api/status') -TimeoutSec 1 | Out-Null; break } catch {}
     }
 }
-if (-not $NoBrowser) { Start-Process $url }
+if ($OpenBrowser -and -not $NoBrowser) { Start-Process $url }

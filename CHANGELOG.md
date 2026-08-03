@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.2 - 2026-08-03
+
+- Make background launch silent by default; a browser opens only with the explicit `-OpenBrowser` option.
+- Change the watchdog to monitor TCP port 8776 directly and restart the hidden server without opening a browser.
+
 ## 2.4.1 - 2026-08-03
 
 - Make the Chatterbox chunk limit effective instead of silently capping every request at 300 characters.

@@ -551,7 +551,7 @@ class Handler(SimpleHTTPRequestHandler):
             with db() as conn:
                 asset_count = conn.execute("SELECT COUNT(*) FROM assets").fetchone()[0]
             return self._json({"ready": True, "root": str(ROOT), "asset_count": asset_count,
-                               "version": "2.4.1", "license_mode": "CC0 only"})
+                               "version": "2.4.2", "license_mode": "CC0 only"})
         if parsed.path == "/api/voice-bible":
             q = urllib.parse.parse_qs(parsed.query)
             project_id = int(q.get("project_id", ["0"])[0] or 0)
