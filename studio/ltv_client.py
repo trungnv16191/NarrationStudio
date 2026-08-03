@@ -158,6 +158,8 @@ class LTVClient:
                 for key in ("TEMP", "LOCALAPPDATA", "APPDATA"):
                     Path(env[key]).mkdir(parents=True, exist_ok=True)
                 flags = subprocess.CREATE_NO_WINDOW if hasattr(subprocess, "CREATE_NO_WINDOW") else 0
+                if hasattr(subprocess, "ABOVE_NORMAL_PRIORITY_CLASS"):
+                    flags |= subprocess.ABOVE_NORMAL_PRIORITY_CLASS
                 self._process = subprocess.Popen(
                     command, cwd=str(working_dir), env=env,
                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,

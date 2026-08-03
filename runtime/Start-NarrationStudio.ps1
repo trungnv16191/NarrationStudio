@@ -35,13 +35,13 @@ $env:MPLCONFIGDIR = Join-Path $data 'matplotlib'
 $url = 'http://127.0.0.1:8776/'
 try { Invoke-RestMethod -Uri ($url + 'api/status') -TimeoutSec 1 | Out-Null }
 catch {
-    Start-Process -FilePath $python -ArgumentList @($app) -WorkingDirectory $appDir -WindowStyle Hidden `
+    $studioProcess = Start-Process -FilePath $python -ArgumentList @($app) -WorkingDirectory $appDir -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput (Join-Path $logs 'studio.stdout.log') `
         -RedirectStandardError (Join-Path $logs 'studio.stderr.log')
+    try { $studioProcess.PriorityClass = 'AboveNormal' } catch {}
     for ($i=0; $i -lt 80; $i++) {
         Start-Sleep -Milliseconds 250
         try { Invoke-RestMethod -Uri ($url + 'api/status') -TimeoutSec 1 | Out-Null; break } catch {}
     }
 }
 if (-not $NoBrowser) { Start-Process $url }
-

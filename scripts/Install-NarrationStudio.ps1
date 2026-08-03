@@ -49,6 +49,28 @@ New-Item -ItemType Directory -Force -Path $studioTarget | Out-Null
 Copy-Item -Path (Join-Path $packageRoot 'studio\*') -Destination $studioTarget -Recurse -Force
 Copy-Item -Path (Join-Path $packageRoot 'runtime\*') -Destination (Join-Path $root 'runtime') -Recurse -Force
 
+$configPath = Join-Path $repo 'config.json'
+if (-not (Test-Path -LiteralPath $configPath)) {
+    $configExample = Join-Path $repo 'config.example.json'
+    if (Test-Path -LiteralPath $configExample) { Copy-Item -LiteralPath $configExample -Destination $configPath }
+}
+if (Test-Path -LiteralPath $configPath) {
+    $config = Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json
+    $config.storage.base_dir = $root.Replace('\','/')
+    $config.output_dir = Join-Path $root 'output'
+    $config.engine_chunk_sizes.chatterbox = 300
+    $gpuMemory = 0
+    if (Get-Command nvidia-smi.exe -ErrorAction SilentlyContinue) {
+        $gpuMemory = [int]((nvidia-smi.exe --query-gpu=memory.total --format=csv,noheader,nounits | Select-Object -First 1).Trim())
+    }
+    if ($gpuMemory -ge 8000) {
+        $config.chatterbox.device = 'cuda'
+        $config.review.device = 'cuda'
+        $config.review.compute_type = 'float16'
+    }
+    $config | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $configPath -Encoding UTF8
+}
+
 $venvPython = Join-Path $repo '.venv\Scripts\python.exe'
 if (-not (Test-Path $venvPython)) { & $python @pythonArgs -m venv (Join-Path $repo '.venv') }
 & $venvPython -m pip install --upgrade pip

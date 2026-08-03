@@ -74,4 +74,8 @@ The application server binds to `127.0.0.1`, not the local network. Local TTS en
 
 ## Version and upstream
 
-This release is Narration Studio 2.3.2 and pins LocalText2Voice commit `cb22d3c09ae4f9c9b265462855f07279a5944dc5` for reproducible installation. LocalText2Voice is an independent MIT-licensed upstream project. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for component and model licensing notes.
+This release is Narration Studio 2.4.0 and pins LocalText2Voice commit `cb22d3c09ae4f9c9b265462855f07279a5944dc5` for reproducible installation. LocalText2Voice is an independent MIT-licensed upstream project. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for component and model licensing notes.
+
+### RTX performance profile
+
+On NVIDIA GPUs with at least 8 GB VRAM, the installer enables CUDA for Chatterbox and Faster Whisper, uses float16 review, and sets the tested 300-character Chatterbox chunk size. EngineHost and its workers start at Above Normal Windows priority. Generation remains single-job because competing TTS jobs on one GPU reduce reliability and can exhaust VRAM.

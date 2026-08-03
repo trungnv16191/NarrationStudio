@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.0 - 2026-08-03
+
+- Add an automatic RTX performance profile for NVIDIA GPUs with at least 8 GB VRAM.
+- Run Faster Whisper review on CUDA float16 when supported.
+- Resolve CUDA runtime DLLs from installed local engine dependencies without writing system paths.
+- Increase the tested Chatterbox chunk size from 200 to 300 characters to reduce per-segment overhead.
+- Start EngineHost and voice workers at Above Normal Windows priority.
+
 ## 2.3.2 - 2026-08-03
 
 - Allow a manually selected fixed Chatterbox narrator in dialogue projects.
