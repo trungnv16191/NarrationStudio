@@ -1,7 +1,9 @@
 [CmdletBinding()]
 param(
     [string]$InstallDir,
-    [switch]$EnableWatchdog
+    [switch]$EnableWatchdog,
+    [switch]$NoShortcut,
+    [switch]$NoLaunch
 )
 $ErrorActionPreference = 'Stop'
 $packageRoot = Split-Path $PSScriptRoot -Parent
@@ -42,7 +44,9 @@ if (-not (Test-Path (Join-Path $repo 'app'))) {
     Move-Item -LiteralPath $source.FullName -Destination $repo
 }
 Copy-Item -Path (Join-Path $packageRoot 'overlay\*') -Destination $repo -Recurse -Force
-Copy-Item -LiteralPath (Join-Path $packageRoot 'studio') -Destination (Join-Path $root 'studio') -Recurse -Force
+$studioTarget = Join-Path $root 'studio'
+New-Item -ItemType Directory -Force -Path $studioTarget | Out-Null
+Copy-Item -Path (Join-Path $packageRoot 'studio\*') -Destination $studioTarget -Recurse -Force
 Copy-Item -Path (Join-Path $packageRoot 'runtime\*') -Destination (Join-Path $root 'runtime') -Recurse -Force
 
 $venvPython = Join-Path $repo '.venv\Scripts\python.exe'
@@ -51,15 +55,17 @@ if (-not (Test-Path $venvPython)) { & $python @pythonArgs -m venv (Join-Path $re
 & $venvPython -m pip install -r (Join-Path $repo 'requirements.txt')
 if ($LASTEXITCODE -ne 0) { throw 'Python dependency installation failed.' }
 
-$desktop = [Environment]::GetFolderPath('Desktop')
-$shell = New-Object -ComObject WScript.Shell
-$shortcut = $shell.CreateShortcut((Join-Path $desktop 'Narration Studio.lnk'))
-$shortcut.TargetPath = 'powershell.exe'
-$shortcut.Arguments = '-NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $root 'runtime\Start-NarrationStudio.ps1') + '"'
-$shortcut.WorkingDirectory = $root; $shortcut.Save()
+if (-not $NoShortcut) {
+    $desktop = [Environment]::GetFolderPath('Desktop')
+    $shell = New-Object -ComObject WScript.Shell
+    $shortcut = $shell.CreateShortcut((Join-Path $desktop 'Narration Studio.lnk'))
+    $shortcut.TargetPath = 'powershell.exe'
+    $shortcut.Arguments = '-NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $root 'runtime\Start-NarrationStudio.ps1') + '"'
+    $shortcut.WorkingDirectory = $root; $shortcut.Save()
+}
 
 if ($EnableWatchdog) {
     $action = 'powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + (Join-Path $root 'runtime\Watchdog-NarrationStudio.ps1') + '"'
     schtasks.exe /Create /TN 'Narration Studio Watchdog' /SC ONLOGON /TR $action /F | Out-Null
 }
-& (Join-Path $root 'runtime\Start-NarrationStudio.ps1')
+if (-not $NoLaunch) { & (Join-Path $root 'runtime\Start-NarrationStudio.ps1') }
