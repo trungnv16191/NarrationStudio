@@ -59,6 +59,31 @@ class MultiEngineOrchestrator:
         jobs.sort(key=lambda item: float(item.get("created_at") or 0), reverse=True)
         return jobs[:limit]
 
+    def delete(self, job_ids: list[str], delete_audio: bool = False) -> dict:
+        deleted, deleted_files = [], []
+        output_root = self.output_dir.resolve()
+        for job_id in job_ids:
+            if not job_id.startswith("multi-"):
+                continue
+            thread = self._threads.get(job_id)
+            if thread and thread.is_alive():
+                raise ValueError(f"Active generation job cannot be deleted: {job_id}")
+            job = self._load(job_id)
+            path = self._path(job_id).resolve()
+            if not job or path.parent != self.jobs_dir.resolve() or not path.is_file():
+                continue
+            if delete_audio:
+                for raw_path in (job.get("clean_mp3_path"), job.get("mix_mp3_path")):
+                    if not raw_path:
+                        continue
+                    audio_path = Path(str(raw_path)).resolve()
+                    if audio_path.is_file() and (audio_path.parent == output_root or output_root in audio_path.parents):
+                        audio_path.unlink()
+                        deleted_files.append(str(audio_path))
+            path.unlink()
+            deleted.append(job_id)
+        return {"ids": deleted, "deleted_files": deleted_files}
+
     def public(self, job: dict) -> dict:
         value = dict(job)
         value.pop("plan", None)

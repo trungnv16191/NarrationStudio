@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.1 - 2026-08-03
+
+- Delete multi-engine generation-history entries through the same UI as regular jobs.
+- Preserve rendered audio unless **Delete MP3 files too** is explicitly selected.
+- Reject deletion of an active multi-engine generation job.
+
 ## 2.3.0 - 2026-08-03
 
 - Add a dedicated Project manager for all child Productions.

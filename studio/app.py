@@ -544,7 +544,7 @@ class Handler(SimpleHTTPRequestHandler):
             with db() as conn:
                 asset_count = conn.execute("SELECT COUNT(*) FROM assets").fetchone()[0]
             return self._json({"ready": True, "root": str(ROOT), "asset_count": asset_count,
-                               "version": "2.3.0", "license_mode": "CC0 only"})
+                               "version": "2.3.1", "license_mode": "CC0 only"})
         if parsed.path == "/api/voice-bible":
             q = urllib.parse.parse_qs(parsed.query)
             project_id = int(q.get("project_id", ["0"])[0] or 0)
@@ -879,20 +879,21 @@ class Handler(SimpleHTTPRequestHandler):
                 active_ids = {str(job.get("job_id")) for job in ltv.active_jobs()}
                 if any(job_id in active_ids for job_id in ids):
                     raise ValueError("Active generation jobs cannot be deleted")
-                if not LTV_JOBS_DB.is_file():
-                    raise ValueError("Generation history database was not found")
-                placeholders = ",".join("?" for _ in ids)
-                with sqlite3.connect(LTV_JOBS_DB, timeout=15) as conn:
-                    rows = conn.execute(
-                        f"SELECT job_id,clean_mp3_path,mix_mp3_path FROM server_jobs WHERE job_id IN ({placeholders})",
-                        ids,
-                    ).fetchall()
-                    found = [str(row[0]) for row in rows]
-                    if found:
-                        found_placeholders = ",".join("?" for _ in found)
-                        conn.execute(f"DELETE FROM server_jobs WHERE job_id IN ({found_placeholders})", found)
-                deleted_files = []
                 delete_audio = bool(body.get("delete_audio", False))
+                composite = MULTI.delete(ids, delete_audio)
+                rows, found = [], []
+                if LTV_JOBS_DB.is_file():
+                    placeholders = ",".join("?" for _ in ids)
+                    with sqlite3.connect(LTV_JOBS_DB, timeout=15) as conn:
+                        rows = conn.execute(
+                            f"SELECT job_id,clean_mp3_path,mix_mp3_path FROM server_jobs WHERE job_id IN ({placeholders})",
+                            ids,
+                        ).fetchall()
+                        found = [str(row[0]) for row in rows]
+                        if found:
+                            found_placeholders = ",".join("?" for _ in found)
+                            conn.execute(f"DELETE FROM server_jobs WHERE job_id IN ({found_placeholders})", found)
+                deleted_files = list(composite["deleted_files"])
                 if delete_audio:
                     output_root = (ROOT / "output").resolve()
                     for row in rows:
@@ -903,7 +904,8 @@ class Handler(SimpleHTTPRequestHandler):
                             if path.is_file() and (path.parent == output_root or output_root in path.parents):
                                 path.unlink()
                                 deleted_files.append(str(path))
-                return self._json({"ok": True, "deleted": len(found), "ids": found,
+                deleted_ids = list(dict.fromkeys([*composite["ids"], *found]))
+                return self._json({"ok": True, "deleted": len(deleted_ids), "ids": deleted_ids,
                                    "deleted_files": deleted_files, "audio_kept": not delete_audio})
             if self.path == "/api/download":
                 if NARRATION_ONLY:
