@@ -61,7 +61,7 @@ class LTVClient:
         changes: dict[str, Any] = {}
         chunks = dict(cfg.get("engine_chunk_sizes") or {})
         chatterbox_chunk = int(chunks.get("chatterbox") or 200)
-        safe_chunk = max(160, min(chatterbox_chunk, 220))
+        safe_chunk = max(300, min(chatterbox_chunk, 500))
         if chunks.get("chatterbox") != safe_chunk:
             chunks["chatterbox"] = safe_chunk
             cfg["engine_chunk_sizes"] = chunks
@@ -71,8 +71,8 @@ class LTVClient:
             "enabled": True,
             "auto_verify_after_generation": True,
             "model": "small",
-            "device": "cpu",
-            "compute_type": "int8",
+            "device": str(review.get("device") or "cpu"),
+            "compute_type": str(review.get("compute_type") or "int8"),
             "beam_size": 1,
             "approve_threshold": max(93.0, float(review.get("approve_threshold", 0) or 0)),
             "max_retries": max(1, int(review.get("max_retries", 0) or 0)),

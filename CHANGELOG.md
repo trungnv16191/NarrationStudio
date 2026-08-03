@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.1 - 2026-08-03
+
+- Make the Chatterbox chunk limit effective instead of silently capping every request at 300 characters.
+- Set the verified RTX 3060 quality/performance default to 500 characters while allowing larger experimental values.
+- Preserve CUDA/float16 review when Quality First is applied instead of reverting Faster Whisper to CPU/int8.
+
 ## 2.4.0 - 2026-08-03
 
 - Add an automatic RTX performance profile for NVIDIA GPUs with at least 8 GB VRAM.

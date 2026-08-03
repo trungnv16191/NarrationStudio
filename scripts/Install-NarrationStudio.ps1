@@ -44,6 +44,22 @@ if (-not (Test-Path (Join-Path $repo 'app'))) {
     Move-Item -LiteralPath $source.FullName -Destination $repo
 }
 Copy-Item -Path (Join-Path $packageRoot 'overlay\*') -Destination $repo -Recurse -Force
+$audioPipeline = Join-Path $repo 'app\core\audio_pipeline.py'
+if (Test-Path -LiteralPath $audioPipeline) {
+    $pipelineSource = Get-Content -LiteralPath $audioPipeline -Raw
+    $adaptivePolicy = @'
+        if engine == "chatterbox":
+            # Honour the configured limit while retaining sentence-safe grouping.
+            max_chars = max(160, min(int(options.chunk_size), 1200))
+            target_chars = max(120, int(max_chars * 0.77))
+            return (target_chars, max_chars, 45)
+'@
+    $fixedPolicyPattern = '(?m)^        if engine == "chatterbox":\r?\n            return \(230, 300, 45\)\r?$'
+    if ([regex]::IsMatch($pipelineSource, $fixedPolicyPattern)) {
+        [regex]::Replace($pipelineSource, $fixedPolicyPattern, $adaptivePolicy) |
+            Set-Content -LiteralPath $audioPipeline -Encoding UTF8
+    }
+}
 $studioTarget = Join-Path $root 'studio'
 New-Item -ItemType Directory -Force -Path $studioTarget | Out-Null
 Copy-Item -Path (Join-Path $packageRoot 'studio\*') -Destination $studioTarget -Recurse -Force
@@ -58,7 +74,7 @@ if (Test-Path -LiteralPath $configPath) {
     $config = Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json
     $config.storage.base_dir = $root.Replace('\','/')
     $config.output_dir = Join-Path $root 'output'
-    $config.engine_chunk_sizes.chatterbox = 300
+    $config.engine_chunk_sizes.chatterbox = 500
     $gpuMemory = 0
     if (Get-Command nvidia-smi.exe -ErrorAction SilentlyContinue) {
         $gpuMemory = [int]((nvidia-smi.exe --query-gpu=memory.total --format=csv,noheader,nounits | Select-Object -First 1).Trim())
