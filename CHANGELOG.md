@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.2 - 2026-08-03
+
+- Allow a manually selected fixed Chatterbox narrator in dialogue projects.
+- Keep Qwen VoiceDesign as the automatic default without overriding explicit per-role choices.
+- Refresh casting modes and installed voices correctly when a role's engine changes.
+- Support mixed casts such as Chatterbox narrator plus Qwen-designed characters.
+
 ## 2.3.1 - 2026-08-03
 
 - Delete multi-engine generation-history entries through the same UI as regular jobs.

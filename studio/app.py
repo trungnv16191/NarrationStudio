@@ -398,13 +398,20 @@ def _prepare_multi_cast(plan: dict, default_engine: str, project_id: int = 0) ->
     dialogue_project = bool(plan.get("dialogues"))
     for member in members:
         member.setdefault("engine_id", default_engine)
-        # Chatterbox is a fixed single-narrator mode. Once dialogue exists, the
-        # narrator and every character share the Qwen designed-cast workflow.
-        if dialogue_project and str(member.get("engine_id") or default_engine) == "chatterbox":
+        # Dialogue analysis defaults to Qwen, but an explicit fixed Chatterbox
+        # narrator is a supported manual override in a multi-engine cast.
+        fixed_narrator = (
+            member.get("role") == "narrator"
+            and str(member.get("voice_mode") or "match") != "design"
+            and bool(str(member.get("voice_id") or "").strip())
+        )
+        if (dialogue_project and str(member.get("engine_id") or default_engine) == "chatterbox"
+                and not fixed_narrator):
             member["engine_id"] = "qwen"
             member["voice_id"] = ""
             changes.append(f"{member.get('name', 'Role')}: Chatterbox fixed voice -> Qwen designed cast")
-        if dialogue_project and str(member.get("engine_id") or default_engine) == "qwen":
+        if (dialogue_project and str(member.get("engine_id") or default_engine) == "qwen"
+                and not str(member.get("voice_id") or "").strip()):
             member["voice_mode"] = "design"
             member["voice_id"] = ""
     for engine in sorted({str(m.get("engine_id") or default_engine) for m in members}):
@@ -544,7 +551,7 @@ class Handler(SimpleHTTPRequestHandler):
             with db() as conn:
                 asset_count = conn.execute("SELECT COUNT(*) FROM assets").fetchone()[0]
             return self._json({"ready": True, "root": str(ROOT), "asset_count": asset_count,
-                               "version": "2.3.1", "license_mode": "CC0 only"})
+                               "version": "2.3.2", "license_mode": "CC0 only"})
         if parsed.path == "/api/voice-bible":
             q = urllib.parse.parse_qs(parsed.query)
             project_id = int(q.get("project_id", ["0"])[0] or 0)
