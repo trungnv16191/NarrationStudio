@@ -1,0 +1,65 @@
+[CmdletBinding()]
+param(
+    [string]$InstallDir,
+    [switch]$EnableWatchdog
+)
+$ErrorActionPreference = 'Stop'
+$packageRoot = Split-Path $PSScriptRoot -Parent
+$upstreamCommit = 'cb22d3c09ae4f9c9b265462855f07279a5944dc5'
+
+if (-not $InstallDir) {
+    Add-Type -AssemblyName Microsoft.VisualBasic
+    $default = if (Test-Path 'D:\') {'D:\NarrationStudio'} else {'C:\NarrationStudio'}
+    $InstallDir = [Microsoft.VisualBasic.Interaction]::InputBox('Choose one folder for the app, models, cache, projects, temp and output:','Install Narration Studio',$default)
+    if ([string]::IsNullOrWhiteSpace($InstallDir)) { exit 1 }
+}
+$root = [IO.Path]::GetFullPath($InstallDir.Trim().TrimEnd('\'))
+if ($root -match '^[A-Za-z]:\\?$') { throw 'Choose a dedicated folder, not the root of a drive.' }
+$data = Join-Path $root 'data'; $temp = Join-Path $data 'temp'
+New-Item -ItemType Directory -Force -Path $root,$data,$temp,(Join-Path $root 'output'),(Join-Path $root 'projects') | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $root 'runtime') | Out-Null
+
+$env:HOME = Join-Path $data 'home'; $env:USERPROFILE = $env:HOME
+$env:APPDATA = Join-Path $data 'appdata\roaming'; $env:LOCALAPPDATA = Join-Path $data 'appdata\local'
+$env:TEMP = $temp; $env:TMP = $temp; $env:PIP_CACHE_DIR = Join-Path $data 'pip-cache'
+$env:HF_HOME = Join-Path $data 'huggingface'; $env:TORCH_HOME = Join-Path $data 'torch'
+
+$python = $null; $pythonArgs = @()
+$launcher = Get-Command 'py.exe' -ErrorAction SilentlyContinue
+if ($launcher) { $python = $launcher.Source; $pythonArgs = @('-3') }
+if (-not $python) {
+    $launcher = Get-Command 'python.exe' -ErrorAction SilentlyContinue
+    if ($launcher) { $python = $launcher.Source }
+}
+if (-not $python) { throw 'Python 3.11 or newer is required. Install Python, then run Install.cmd again.' }
+
+$repo = Join-Path $root 'repo'
+if (-not (Test-Path (Join-Path $repo 'app'))) {
+    $zip = Join-Path $temp 'localtext2voice.zip'; $extract = Join-Path $temp 'upstream'
+    Invoke-WebRequest "https://github.com/estebanstifli/LocalText2Voice/archive/$upstreamCommit.zip" -OutFile $zip
+    Expand-Archive -LiteralPath $zip -DestinationPath $extract -Force
+    $source = Get-ChildItem -LiteralPath $extract -Directory | Select-Object -First 1
+    Move-Item -LiteralPath $source.FullName -Destination $repo
+}
+Copy-Item -Path (Join-Path $packageRoot 'overlay\*') -Destination $repo -Recurse -Force
+Copy-Item -LiteralPath (Join-Path $packageRoot 'studio') -Destination (Join-Path $root 'studio') -Recurse -Force
+Copy-Item -Path (Join-Path $packageRoot 'runtime\*') -Destination (Join-Path $root 'runtime') -Recurse -Force
+
+$venvPython = Join-Path $repo '.venv\Scripts\python.exe'
+if (-not (Test-Path $venvPython)) { & $python @pythonArgs -m venv (Join-Path $repo '.venv') }
+& $venvPython -m pip install --upgrade pip
+& $venvPython -m pip install -r (Join-Path $repo 'requirements.txt')
+if ($LASTEXITCODE -ne 0) { throw 'Python dependency installation failed.' }
+
+$desktop = [Environment]::GetFolderPath('Desktop')
+$shell = New-Object -ComObject WScript.Shell
+$shortcut = $shell.CreateShortcut((Join-Path $desktop 'Narration Studio.lnk'))
+$shortcut.TargetPath = 'powershell.exe'
+$shortcut.Arguments = '-NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $root 'runtime\Start-NarrationStudio.ps1') + '"'
+$shortcut.WorkingDirectory = $root; $shortcut.Save()
+
+if ($EnableWatchdog) {
+    $action = 'powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + (Join-Path $root 'runtime\Watchdog-NarrationStudio.ps1') + '"'
+    schtasks.exe /Create /TN 'Narration Studio Watchdog' /SC ONLOGON /TR $action /F | Out-Null
+}
+& (Join-Path $root 'runtime\Start-NarrationStudio.ps1')

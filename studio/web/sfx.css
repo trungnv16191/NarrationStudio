@@ -1,0 +1,9 @@
+.cue-actions.with-process{grid-template-columns:repeat(4,1fr)}
+.cue-actions .smart-process{border-color:#8bb8ee;color:#075bc9;background:#f5f9ff}
+.cue-actions button.remove.selected{border-color:#d95b50;color:#a82118;background:#fff0ee;font-weight:700}
+.cue.removed{opacity:.62;border-color:#e5b4ae;background:#fff9f8}
+.cue.removed h3{text-decoration:line-through}
+.cue.removed .mini-wave{opacity:.25}
+.cue-actions button:disabled,.play:disabled{cursor:not-allowed;opacity:.55}
+.processing-info{font-size:10px;color:#617087;margin-top:3px}
+.processing-info.safe{color:#137250}.processing-info.warn{color:#b45309;font-weight:600}

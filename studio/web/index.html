@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AutoSound Director</title>
+  <link rel="stylesheet" href="/styles.css?v=20260731-2">
+  <link rel="stylesheet" href="/engine.css?v=20260731-2">
+  <link rel="stylesheet" href="/ai.css?v=20260731-2">
+  <link rel="stylesheet" href="/sfx.css?v=20260731-2">
+  <link rel="stylesheet" href="/progress.css?v=20260731-2">
+  <link rel="stylesheet" href="/direction.css?v=20260731-1">
+  <link rel="stylesheet" href="/runs.css?v=20260803-1">
+  <link rel="stylesheet" href="/home.css?v=20260803-1">
+</head>
+<body class="narration-only">
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-icon">▥</div><div><strong>AutoSound Director</strong><small>AI Music & SFX for LocalText2Voice</small></div></div>
+    <nav>
+      <button class="nav active" data-view="project">⌂ <span>New Project</span></button>
+      <button class="nav" data-view="library">▣ <span>Library</span></button>
+      <button class="nav" data-view="downloads">⇩ <span>Downloads</span></button>
+      <button class="nav" data-view="history">◷ <span>History</span></button>
+      <button class="nav" data-view="settings">⚙ <span>Settings</span></button>
+    </nav>
+    <div class="status-card"><b><i id="engineDot">✓</i> <span id="engineTitle">AI Director Ready</span></b><span id="engineDetail">Voice engine: checking…</span><button id="engineToggle" class="engine-toggle">Start Engine</button><span>License: <em id="statusLicense">CC0 only</em></span><span>Storage: LocalText2Voice data folder</span><span id="assetCount">0 cached assets</span></div>
+  </aside>
+  <main>
+    <header>
+      <div><input id="projectTitle" value="Untitled Project" aria-label="Project title"><span id="analysisBadge" class="badge hidden">✓ Analysis complete</span><span id="saveBadge" class="save-badge hidden">Saved</span></div>
+      <div class="header-actions"><label class="button secondary">▣ Open Script<input id="fileInput" type="file" accept=".txt,.md"></label><button id="analyzeBtn" class="button secondary">1. Analyze & Cast</button><button id="castBtn" class="button secondary hidden">♟ Cast & Voices <b id="dialogueCount">0</b></button><button id="directionBtn" class="button secondary" disabled>2. Review Voice Direction</button><button id="autoCreateBtn" class="button primary" disabled>3. Generate Narration</button></div>
+      <div id="productionToolbar" class="run-toolbar hidden"><span class="production-label">Production</span><select id="runSelect" aria-label="Production"><option value="">No productions yet</option></select><input id="runTitle" value="" aria-label="Production title" placeholder="Production title"><button id="newRunBtn" type="button">+ New Production</button></div>
+    </header>
+    <section id="projectEmpty" class="project-empty hidden"><div class="project-empty-icon">▶</div><p class="eyebrow">PROJECT READY</p><h2>Create your first production</h2><p>A production contains one script, its cast, voice direction, generation attempts and final audio.</p><button id="firstProductionBtn" class="button primary">Create First Production</button></section>
+    <div class="steps"><span class="on">✓ <b>1</b> Analyze Script</span><i></i><span id="step2">2 Cast Voices</span><i></i><span id="step3">3 Review Direction</span><i></i><span id="step4">4 Generate & Verify</span></div>
+    <section class="workspace">
+      <div class="panel script-panel">
+        <div class="panel-title"><b>Script & Timeline</b><span id="wordCount">0 words</span></div>
+        <textarea id="scriptText" placeholder="Paste an English narration script here, or click Open Script…"></textarea>
+        <div class="timeline-head"><b>Sound timeline</b><span id="duration">00:00</span></div>
+        <div id="timeline" class="timeline"><div class="wave"></div></div>
+      </div>
+      <div class="panel plan-panel">
+        <div class="panel-title"><b>Sound Plan</b><button id="refreshAssets" title="Find new candidates">↻</button></div>
+        <div class="tabs"><button class="active" data-filter="all">All <b id="allCount">0</b></button><button data-filter="music">Music <b id="musicCount">0</b></button><button data-filter="sfx">SFX <b id="sfxCount">0</b></button></div>
+        <div id="cueList" class="cue-list"><div class="empty"><span>♫</span><b>No sound plan yet</b><p>Paste a script and let the AI Director analyze it.</p></div></div>
+      </div>
+      <div class="panel controls-panel">
+        <div class="panel-title"><b>Director Controls</b></div>
+        <label>Style <select id="style"><option>Auto</option><option>Historical Documentary</option><option>Mystery Documentary</option><option>Horror</option><option>Cinematic</option><option>Inspirational</option><option>Relaxed</option><option>News & Explainer</option></select></label>
+        <div id="suggestion" class="suggestion hidden"></div>
+        <label>Sound density</label><div class="segments" id="density"><button class="active">Low</button><button>Medium</button><button>High</button></div>
+        <label class="toggle-row">Music Auto <input id="musicAuto" type="checkbox" checked><i></i></label>
+        <label class="toggle-row">SFX Auto <input id="sfxAuto" type="checkbox" checked><i></i></label>
+        <label class="toggle-row">Review before download <input id="reviewDownload" type="checkbox" checked><i></i></label>
+        <label>License <select id="license"><option>CC0 only</option><option>CC0 + attribution</option></select></label>
+        <label>Sources</label><div id="sourceSummary" class="checks"><span>Loading sources…</span></div>
+        <label>Music level <output id="musicLevelOut">-8 dB</output><input id="musicLevel" type="range" min="-20" max="-4" value="-8"></label>
+        <label>SFX intensity <output id="sfxLevelOut">35%</output><input id="sfxLevel" type="range" min="0" max="100" value="35"></label>
+        <details class="voice-settings" open><summary>Voice & Cast Settings</summary><label>Engine<select id="voiceEngine"><option value="chatterbox">Chatterbox Turbo</option><option value="qwen">Qwen3 TTS</option><option value="omnivoice">OmniVoice</option><option value="kokoro">Kokoro</option><option value="piper">Piper</option></select></label><label>Language<select id="voiceLanguage"><option value="en">English</option></select></label><label>Narration mode<select id="narrationMode"><option value="smart">Fixed Voice + Smart Direction</option><option value="fixed">Fixed Voice</option><option value="multicast">Multi-Cast Storytelling</option></select></label><label>Narrator voice<div class="voice-picker"><select id="narratorVoice"><option value="">Loading installed voices…</option></select><button id="aiNarrator" type="button" title="Let the configured AI recommend a narrator">✦ AI</button></div></label><div id="narratorRecommendation" class="narrator-recommendation hidden"></div><div class="voice-pair"><label>Speed<input id="narratorSpeed" type="number" min="0.85" max="1.10" step="0.01" value="0.96"></label><label>Expression<input id="narratorExpression" type="range" min="0" max="100" value="35"><output id="narratorExpressionOut">35%</output></label></div><label>Consistency<select id="narratorConsistency"><option value="high">High</option><option value="balanced">Balanced</option><option value="expressive">Expressive</option></select></label><label class="voice-check"><input id="lockNarrator" type="checkbox" checked> Lock narrator voice for the entire project</label><label class="voice-check"><input id="smartDirection" type="checkbox" checked> Allow subtle emotion changes between sections</label><div id="castSummary" class="cast-summary">Single narrator · no character voices detected</div><button id="openCastSettings" class="wide-control" type="button">Manage Character Voices</button><button id="validateCastBtn" class="wide-control" type="button">✓ Validate Voice & Cast</button><div id="castHealth" class="cast-summary">Not validated</div><label class="toggle-row">Whisper Review <input type="checkbox" checked disabled><i></i></label><div class="voice-save-buttons"><button id="saveVoiceProject" type="button">Save Project</button><button id="saveVoiceDefault" type="button">Save as Default</button></div></details>
+        <div id="summary" class="summary">ⓘ 0 cues • 0 downloads • 0 license issues</div>
+      </div>
+    </section>
+    <div id="jobBar" class="job-bar hidden"><div><b id="jobStage">Preparing voice engine…</b><span id="jobDetail">LocalText2Voice is running in the background</span></div><div class="job-progress"><i id="jobProgress"></i></div><b id="jobPercent">0%</b><button id="cancelJob">Cancel</button></div>
+    <footer><div><b>Output:</b><span id="outputPath">data\project_auto_audio.txt</span></div><button id="exportBtn" class="button secondary" disabled>⇧ Export Markup</button></footer>
+    <section id="sideView" class="side-view hidden"><header class="side-view-head"><div><h1 id="sideViewTitle">Library</h1><p id="sideViewSubtitle">Manage AutoSound content</p></div><div><input id="viewSearch" placeholder="Search…"><button id="refreshView" class="button secondary">↻ Refresh</button></div></header><div id="sideViewBody" class="side-view-body"></div></section>
+  </main>
+</div>
+<dialog id="assetDialog"><form method="dialog"><div class="dialog-head"><div><h2>Choose audio</h2><p id="dialogQuery"></p></div><button value="cancel">×</button></div><div id="candidateList" class="candidates"></div></form></dialog>
+<dialog id="castDialog" class="cast-dialog"><div class="dialog-head"><div><h2>Cast & Dialogue</h2><p>Keep every character consistent throughout the story</p></div><button id="closeCast">×</button></div><div id="castNotice" class="cast-notice"></div><div id="castList" class="cast-list"></div><div class="dialogue-section"><h3>Dialogue direction</h3><div id="dialogueList" class="dialogue-list"></div></div><div class="cast-actions"><button id="saveCast" class="button primary">Save Cast</button></div></dialog>
+<input id="manualAudioInput" type="file" accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a" hidden>
+<dialog id="resultDialog" class="result-dialog"><div class="dialog-head"><div><h2>Narration complete</h2><p>Generated locally and verified by Whisper</p></div><button id="closeResult">×</button></div><div class="result-body"><div class="success-mark">✓</div><h3 id="resultTitle">Your narration is ready</h3><section><b>Verified Narration</b><audio id="cleanPlayer" controls></audio><small id="cleanPath"></small></section><div class="result-actions"><button id="openResultFolder" class="button secondary">Open Folder</button><button id="editPlanBtn" class="button primary">Review Direction</button></div></div></dialog>
+<dialog id="directionDialog" class="direction-dialog"><div class="dialog-head"><div><h2>AI Voice Direction</h2><p id="directionSubtitle">Analyze how the narrator should deliver every section</p></div><button id="closeDirection">×</button></div><div id="directionStatus" class="direction-status"></div><div class="direction-tabs"><button class="active" data-direction-tab="script">Directed Script</button><button data-direction-tab="plan">Direction Plan</button><button data-direction-tab="markup">Raw Markup</button></div><div id="directionBody" class="direction-body"></div><div class="direction-actions"><button id="reanalyzeDirection" class="button secondary">✨ Re-analyze with AI</button><button id="copyDirectionMarkup" class="button secondary">Copy Markup</button><button id="saveDirection" class="button primary">Save Direction</button><button id="applyDirection" class="button primary">Apply & Close</button></div></dialog>
+<dialog id="createProjectDialog" class="create-project-dialog"><div class="create-project-card"><div class="project-mark">P</div><p class="eyebrow">NEW WORKSPACE</p><h2>Create a Project</h2><p>Use a Project for one story, series or production. You can add multiple productions inside it.</p><label>Project name<input id="newProjectName" type="text" maxlength="200" placeholder="e.g. Roman History Series"></label><div class="create-project-actions"><button id="cancelCreateProject" class="button secondary" type="button">Cancel</button><button id="confirmCreateProject" class="button primary" type="button">Create Project</button></div></div></dialog>
+<div id="toast"></div>
+<script src="/app.js?v=20260803-10"></script>
+</body>
+</html>

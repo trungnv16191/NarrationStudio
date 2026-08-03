@@ -1,0 +1,203 @@
+{
+  "settings_schema_version": 17,
+  "storage": {
+    "base_dir": ".",
+    "previous_roots": []
+  },
+  "ui_language": "en",
+  "output_dir": "output",
+  "voice_id": "",
+  "language": "",
+  "tts_engine": "piper",
+  "speed": 1.0,
+  "split_mode": "safe_chunks",
+  "export_mode": "single",
+  "piper_path": "engines/piper/piper.exe",
+  "ffmpeg_path": "ffmpeg/ffmpeg.exe",
+  "chunk_size": 2500,
+  "engine_chunk_sizes": {
+    "piper": 0,
+    "kokoro": 0,
+    "chatterbox": 0,
+    "qwen": 0,
+    "omnivoice": 0
+  },
+  "editor_syntax_highlighting": true,
+  "show_markup_toolbar": true,
+  "markup_corrector_enabled": true,
+  "text_normalization": {
+    "enabled": false,
+    "language": "auto",
+    "rules": {
+      "enabled": true,
+      "numbers": true,
+      "ordinals": true,
+      "dates": true,
+      "currencies": true,
+      "percentages": true,
+      "measurements": true,
+      "roman_numerals": true
+    }
+  },
+  "pause_between_blocks_ms": 350,
+  "pause_between_chapters_ms": 900,
+  "paragraph_pause_min_ms": 450,
+  "paragraph_pause_max_ms": 900,
+  "adaptive_paragraph_pause": true,
+  "paragraph_length_reference_chars": 600,
+  "paragraph_length_extra_ms": 650,
+  "periodic_pause_every_paragraphs": 5,
+  "periodic_pause_min_ms": 350,
+  "periodic_pause_max_ms": 750,
+  "normalize_audio": false,
+  "podcast_enabled": false,
+  "background_enabled": true,
+  "background_path": "music/background/relax1.mp3",
+  "background_loop": true,
+  "background_volume_percent": 45,
+  "voice_volume_db": 0.0,
+  "music_volume_db": -7.0,
+  "voice_start_offset_ms": 2000,
+  "music_tail_ms": 2000,
+  "music_fade_in_seconds": 1.0,
+  "music_fade_out_seconds": 1.0,
+  "podcast_gap_ms": 500,
+  "podcast_normalize": true,
+  "podcast_ducking": true,
+  "ducking_strength": "low",
+  "auto_delete_segment_wavs_after_mix": false,
+  "open_output_on_finish": false,
+  "mp3_bitrate": "128k",
+  "metadata": {
+    "title": "Course",
+    "artist": "",
+    "album": "LocalText2Voice"
+  },
+  "kokoro": {
+    "voice": "af_heart",
+    "lang": "en-us",
+    "provider": "auto"
+  },
+  "chatterbox": {
+    "model": "multilingual_v3",
+    "language": "en",
+    "device": "auto",
+    "reference_audio_path": "",
+    "exaggeration": 0.5,
+    "cfg_weight": 0.5
+  },
+  "qwen": {
+    "model": "custom_voice_0_6b",
+    "language": "Spanish",
+    "speaker": "Serena",
+    "device": "auto",
+    "dtype": "auto",
+    "instruct": ""
+  },
+  "omnivoice": {
+    "model": "omnivoice",
+    "mode": "clone",
+    "language": "auto",
+    "device": "auto",
+    "dtype": "auto",
+    "instruct": "",
+    "reference_audio_path": "",
+    "reference_text": "",
+    "num_step": 32,
+    "speed": 1.0,
+    "duration": 0.0
+  },
+  "review": {
+    "enabled": false,
+    "auto_verify_after_generation": false,
+    "model": "small",
+    "device": "cpu",
+    "compute_type": "int8",
+    "language": "auto",
+    "beam_size": 1,
+    "approve_threshold": 92.0,
+    "max_retries": 0,
+    "preload_model": false,
+    "tail_analysis_enabled": false,
+    "tail_autocut_enabled": false,
+    "tail_safety_margin_seconds": 0.4,
+    "tail_warning_threshold_seconds": 0.5,
+    "tail_failure_threshold_seconds": 1.0
+  },
+  "local_server": {
+    "enabled": false,
+    "auto_start": false,
+    "host": "127.0.0.1",
+    "port": 8765,
+    "auth_token": "",
+    "allow_lan": false,
+    "serve_files": true,
+    "max_parallel_jobs": 1
+  },
+  "api_tts": {
+    "openai": {
+      "api_key": "",
+      "model": "gpt-4o-mini-tts",
+      "voice": "marin",
+      "instructions": "",
+      "timeout_seconds": 120
+    },
+    "elevenlabs": {
+      "api_key": "",
+      "voice_id": "",
+      "model_id": "eleven_flash_v2_5",
+      "output_format": "pcm_24000",
+      "stability": 0.5,
+      "similarity_boost": 0.75,
+      "style": 0.0,
+      "use_speaker_boost": true,
+      "timeout_seconds": 120
+    },
+    "gemini": {
+      "api_key": "",
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Kore",
+      "prompt": "",
+      "timeout_seconds": 180
+    },
+    "azure": {
+      "api_key": "",
+      "region": "",
+      "voice": "en-US-JennyNeural",
+      "output_format": "riff-24khz-16bit-mono-pcm",
+      "style": "",
+      "timeout_seconds": 120
+    }
+  },
+  "voice_gallery": {
+    "catalog_url": "https://raw.githubusercontent.com/estebanstifli/LocalText2Voice-VoiceGallery/main/catalog.json",
+    "local_catalog_path": "",
+    "auto_sync": false,
+    "last_sync_at": ""
+  },
+  "custom_tts_engines": [
+    {
+      "id": "alltalk-local",
+      "name": "AllTalk Local",
+      "location": "local_http",
+      "url": "http://127.0.0.1:7851/api/tts-generate",
+      "method": "POST",
+      "voice": "",
+      "language": "en",
+      "api_key": "",
+      "auth_header": "",
+      "headers_json": "{\n  \"Content-Type\": \"application/json\"\n}",
+      "body_template": "{\n  \"text\": \"{{text}}\",\n  \"voice\": \"{{voice}}\",\n  \"language\": \"{{language}}\",\n  \"speed\": {{speed}}\n}",
+      "response_mode": "audio_wav",
+      "json_audio_path": "",
+      "sample_rate": 24000,
+      "timeout_seconds": 120
+    }
+  ],
+  "installer_setup": {
+    "profile": "",
+    "pending_installs": [],
+    "completed": false,
+    "completed_at": ""
+  }
+}
