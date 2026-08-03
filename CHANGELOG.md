@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0 - 2026-08-03
+
+- Add a dedicated Project manager for all child Productions.
+- Open a specific Production from its Project without silently selecting the latest one.
+- Delete individual Productions while preserving the Project Voice Bible and generated audio.
+- Add Production status, word count, output state, updated time, and responsive management cards.
+
 ## 2.2.1 - 2026-08-03
 
 - Make in-place installation merge Studio files correctly without nesting directories.

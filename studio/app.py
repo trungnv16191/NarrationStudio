@@ -544,7 +544,7 @@ class Handler(SimpleHTTPRequestHandler):
             with db() as conn:
                 asset_count = conn.execute("SELECT COUNT(*) FROM assets").fetchone()[0]
             return self._json({"ready": True, "root": str(ROOT), "asset_count": asset_count,
-                               "version": "2.1.0", "license_mode": "CC0 only"})
+                               "version": "2.3.0", "license_mode": "CC0 only"})
         if parsed.path == "/api/voice-bible":
             q = urllib.parse.parse_qs(parsed.query)
             project_id = int(q.get("project_id", ["0"])[0] or 0)
@@ -598,6 +598,24 @@ class Handler(SimpleHTTPRequestHandler):
             # Keep both histories visible without assuming a shared date representation.
             jobs = (MULTI.list(100) + jobs)[:100]
             return self._json({"projects": projects, "jobs": jobs})
+        if parsed.path == "/api/project/productions":
+            q = urllib.parse.parse_qs(parsed.query)
+            project_id = int(q.get("id", ["0"])[0] or 0)
+            with db() as conn:
+                project = conn.execute(
+                    "SELECT id,title,created_at,updated_at FROM projects WHERE id=?",
+                    (project_id,),
+                ).fetchone()
+                productions = [dict(item) for item in conn.execute(
+                    """SELECT id,title,length(source_text) AS char_count,output_path,
+                              CASE WHEN length(coalesce(plan_json,''))>2 THEN 1 ELSE 0 END AS has_plan,
+                              created_at,updated_at
+                       FROM runs WHERE project_id=? ORDER BY updated_at DESC,id DESC""",
+                    (project_id,),
+                )]
+            if not project:
+                return self._json({"error": "Project not found"}, 404)
+            return self._json({"project": dict(project), "productions": productions})
         if parsed.path == "/api/project":
             q = urllib.parse.parse_qs(parsed.query)
             project_id = int(q.get("id", ["0"])[0] or 0)
@@ -830,6 +848,27 @@ class Handler(SimpleHTTPRequestHandler):
                     conn.execute(f"DELETE FROM runs WHERE project_id IN ({placeholders})", ids)
                     conn.execute(f"DELETE FROM project_cast WHERE project_id IN ({placeholders})", ids)
                     conn.execute(f"DELETE FROM projects WHERE id IN ({placeholders})", ids)
+                return self._json({"ok": True, "deleted": len(existing), "ids": existing,
+                                   "note": "Generated audio files were kept"})
+            if self.path == "/api/productions/delete":
+                body = self._body()
+                project_id = int(body.get("project_id") or 0)
+                ids = sorted({int(x) for x in body.get("ids", []) if str(x).isdigit() and int(x) > 0})
+                if not project_id or not ids:
+                    raise ValueError("No productions selected")
+                placeholders = ",".join("?" for _ in ids)
+                params = [project_id, *ids]
+                with db() as conn:
+                    existing = [row[0] for row in conn.execute(
+                        f"SELECT id FROM runs WHERE project_id=? AND id IN ({placeholders})", params
+                    )]
+                    if existing:
+                        found = ",".join("?" for _ in existing)
+                        conn.execute(
+                            f"DELETE FROM runs WHERE project_id=? AND id IN ({found})",
+                            [project_id, *existing],
+                        )
+                        conn.execute("UPDATE projects SET updated_at=CURRENT_TIMESTAMP WHERE id=?", (project_id,))
                 return self._json({"ok": True, "deleted": len(existing), "ids": existing,
                                    "note": "Generated audio files were kept"})
             if self.path == "/api/jobs/delete":
