@@ -105,8 +105,15 @@ Rules: always include narrator in cast. Detect only genuine spoken dialogue, inc
     if settings.get("narration_only"):
         system += """
 Narration-only override: do not design music or sound effects. Return cues as an empty array. Focus all analysis on narrator delivery, genuine character dialogue, consistent casting, restrained emotion, pacing, and exact source-text quotes."""
-    messages = [{"role": "system", "content": system},
-                {"role": "user", "content": f"Requested style: {requested_style or 'Auto'}\nDensity: {density or 'Low'}\n\nSCRIPT:\n{text}"}]
+    user_task = ("TASK: Analyze the script as an expert podcast sound director using every rule and the exact JSON schema above. "
+                 "Return ONLY the completed JSON object; do not ask what to do, explain, or use Markdown.\n"
+                 f"Requested style: {requested_style or 'Auto'}\nDensity: {density or 'Low'}\n\nSCRIPT:\n{text}\n\n"
+                 "Now perform the TASK and return ONLY one valid JSON object.")
+    # This proxy route currently drops system-role content for Claude Opus 4.8.
+    # Mirror the schema into the user turn only for that model family.
+    if "claude-opus-4-8" in model.lower():
+        user_task = system + "\n\n" + user_task
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": user_task}]
     response = _chat_completion(base_url, api_key, model, messages, 10000, 0.2, 240)
     choices = response.get("choices") or []
     if not choices:

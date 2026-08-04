@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.4 - 2026-08-04
+
+- Add a Claude Opus 4.8 prompt adapter for OpenAI-compatible proxies that drop system-role content.
+- Repeat the analysis task explicitly in the user turn so long-script requests return the required JSON plan.
+
 ## 2.4.3 - 2026-08-04
 
 - Rehydrate saved Project Voice Bible assignments when opening a production.
