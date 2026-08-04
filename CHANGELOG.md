@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.3 - 2026-08-04
+
+- Rehydrate saved Project Voice Bible assignments when opening a production.
+- Keep the global engine and narrator selector synchronized for single-narrator projects.
+
 ## 2.4.2 - 2026-08-03
 
 - Make background launch silent by default; a browser opens only with the explicit `-OpenBrowser` option.

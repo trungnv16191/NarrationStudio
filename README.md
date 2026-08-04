@@ -74,7 +74,7 @@ The application server binds to `127.0.0.1`, not the local network. Local TTS en
 
 ## Version and upstream
 
-This release is Narration Studio 2.4.2 and pins LocalText2Voice commit `cb22d3c09ae4f9c9b265462855f07279a5944dc5` for reproducible installation. LocalText2Voice is an independent MIT-licensed upstream project. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for component and model licensing notes.
+This release is Narration Studio 2.4.3 and pins LocalText2Voice commit `cb22d3c09ae4f9c9b265462855f07279a5944dc5` for reproducible installation. LocalText2Voice is an independent MIT-licensed upstream project. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for component and model licensing notes.
 
 ### RTX performance profile
 

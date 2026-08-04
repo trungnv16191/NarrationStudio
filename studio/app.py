@@ -551,7 +551,7 @@ class Handler(SimpleHTTPRequestHandler):
             with db() as conn:
                 asset_count = conn.execute("SELECT COUNT(*) FROM assets").fetchone()[0]
             return self._json({"ready": True, "root": str(ROOT), "asset_count": asset_count,
-                               "version": "2.4.2", "license_mode": "CC0 only"})
+                               "version": "2.4.3", "license_mode": "CC0 only"})
         if parsed.path == "/api/voice-bible":
             q = urllib.parse.parse_qs(parsed.query)
             project_id = int(q.get("project_id", ["0"])[0] or 0)
@@ -654,6 +654,22 @@ class Handler(SimpleHTTPRequestHandler):
                     item[key] = json.loads(item.get(key) or "{}")
                 except Exception:
                     item[key] = {}
+            plan = item["plan_json"]
+            draft = item["draft_json"]
+            default_engine = str(draft.get("voice_engine") or plan.get("engine_id") or "chatterbox")
+            _apply_voice_bible(plan, default_engine, project_id)
+            narrator = next((member for member in plan.get("cast") or []
+                             if member.get("role") == "narrator"), None)
+            if narrator and str(narrator.get("voice_id") or "").strip():
+                narrator_engine = str(narrator.get("engine_id") or default_engine)
+                draft["narrator_voice"] = str(narrator["voice_id"])
+                # A single-narrator production uses the project narrator's
+                # engine globally. Dialogue projects may keep a mixed cast.
+                has_character_cast = any(member.get("role") == "character"
+                                         for member in plan.get("cast") or [])
+                if not has_character_cast:
+                    draft["voice_engine"] = narrator_engine
+                    plan["engine_id"] = narrator_engine
             return self._json(item)
         if parsed.path == "/api/settings":
             settings = _load_autosound_settings()
